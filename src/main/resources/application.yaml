@@ -1,3 +1,51 @@
+server:
+  port: 8083
+
 spring:
   application:
     name: ticket-service
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/ticket_db
+    username: root
+    password: Y@nehi1en-dr
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: true
+
+
+# ================= INTERNAL SERVICE COMMUNICATION =================
+services:
+  user-service:
+    base-url: http://localhost:8082
+
+
+jwt:
+  secret: ${JWT_SECRET:internal-shared-secret}
+
+
+# ================= SPRINGDOC CONFIG =================
+springdoc:
+
+  # Gateway URL where docs are exposed externally
+  server-url: http://localhost:8080
+
+  api-docs:
+    path: /v3/api-docs
+
+  swagger-ui:
+    enabled: false
+    path: /swagger-ui.html
+
+  # Hide internal APIs from OpenAPI
+  paths-to-exclude: /internal/**
