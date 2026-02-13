@@ -1,8 +1,5 @@
-package com.companay.ticket.domain;
+package com.company.ticket.domain;
 
 public enum TicketStatus {
-    OPEN,
-    IN_PROGRESS,
-    RESOLVED,
-    CLOSED
+    OPEN, IN_PROGRESS, RESOLVED, CLOSED
 }

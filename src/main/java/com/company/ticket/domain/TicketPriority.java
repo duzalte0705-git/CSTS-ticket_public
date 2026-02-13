@@ -1,4 +1,4 @@
-package com.companay.ticket.domain;
+package com.company.ticket.domain;
 
 public enum TicketPriority {
     LOW,

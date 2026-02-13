@@ -1,6 +1,9 @@
-package com.companay.ticket.domain;
- 
+package com.company.ticket.domain;
 
+import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+import java.time.Instant;
 
 @Entity
 @Table(name = "tickets")
@@ -22,7 +25,7 @@ public class Ticket {
     @Enumerated(EnumType.STRING)
     private TicketPriority priority;
 
-    @Column(name = "created_by", nullable = false)   
+    @Column(name = "created_by", nullable = false)
     private Long createdBy;
 
     @Column(name = "assigned_to")
