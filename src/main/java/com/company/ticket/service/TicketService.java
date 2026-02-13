@@ -1,4 +1,58 @@
 package com.company.ticket.service;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import java.time.Instant;
+
+import com.company.ticket.domain.Ticket;
+import com.company.ticket.repository.TicketRepository;
+
+import com.company.contracts.ticket.model.CreateTicketRequest;
+import com.company.contracts.ticket.model.UpdateTicketRequest;
+import com.company.contracts.ticket.model.TicketPriority;
+import com.company.contracts.ticket.model.TicketStatus;
+
+@Service
+@RequiredArgsConstructor
 public class TicketService {
-    
+
+    private final TicketRepository repository;
+
+    public Ticket createTicket(Long userId, CreateTicketRequest request) {
+
+        Ticket ticket = new Ticket();
+
+        ticket.setTitle(request.getTitle());
+        ticket.setDescription(request.getDescription());
+        // ticket.setPriority(TicketPriority.valueOf(request.getPriority()));
+        ticket.setPriority(TicketPriority.valueOf(request.getPriority().name()));
+
+        ticket.setStatus(TicketStatus.OPEN);
+        ticket.setCreatedBy(userId);
+        ticket.setCreatedAt(Instant.now());
+        ticket.setUpdatedAt(Instant.now());
+        ticket.setUpdatedBy(userId);
+
+        return repository.save(ticket);
+    }
+
+    public Ticket getTicket(Long id) {
+        return repository.findById(id).orElseThrow(() -> new RuntimeException("Ticketnot found"));
+    }
+
+    public Ticket updateTicket(Long userId, Long id, UpdateTicketRequest request) {
+
+        Ticket ticket = getTicket(id);
+
+        // Ownership or assignment validation
+        if (!ticket.getCreatedBy().equals(userId) && !userId.equals(ticket.getAssignedTo())) {
+            throw new RuntimeException("Not allowed");
+        }
+
+        ticket.setDescription(request.getDescription());
+        ticket.setUpdatedBy(userId);
+        ticket.setUpdatedAt(Instant.now());
+
+        return repository.save(ticket);
+    }
 }
