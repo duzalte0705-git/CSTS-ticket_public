@@ -11,12 +11,14 @@ import com.company.contracts.ticket.model.CreateTicketRequest;
 import com.company.contracts.ticket.model.UpdateTicketRequest;
 import com.company.contracts.ticket.model.TicketPriority;
 import com.company.contracts.ticket.model.TicketStatus;
+import com.company.ticket.client.InternalUserClient;
 
 @Service
 @RequiredArgsConstructor
 public class TicketService {
 
     private final TicketRepository repository;
+    private final InternalUserClient internalUserClient;
 
     public Ticket createTicket(Long userId, CreateTicketRequest request) {
 
@@ -49,10 +51,26 @@ public class TicketService {
             throw new RuntimeException("Not allowed");
         }
 
-        ticket.setDescription(request.getDescription());
+        // ------------------------------
+        // Assignment validation
+        // ------------------------------
+        if (request.getAssignedTo() != null) {
+
+            if (!internalUserClient.userExists(request.getAssignedTo())) {
+                throw new RuntimeException("Assigned user not found");
+            }
+
+            ticket.setAssignedTo(request.getAssignedTo());
+        }
+
+        if (request.getDescription() != null) {
+            ticket.setDescription(request.getDescription());
+        }
+
         ticket.setUpdatedBy(userId);
         ticket.setUpdatedAt(Instant.now());
 
         return repository.save(ticket);
     }
+
 }
