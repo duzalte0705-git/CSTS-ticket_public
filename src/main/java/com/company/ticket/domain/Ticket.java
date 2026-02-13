@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.Instant;
+import com.company.contracts.ticket.model.TicketPriority;
+import com.company.contracts.ticket.model.TicketStatus;
 
 @Entity
 @Table(name = "tickets")
