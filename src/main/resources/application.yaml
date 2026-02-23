@@ -39,7 +39,7 @@ springdoc:
   server-url: /
 
   api-docs:
-    enabed: true
+    enabled: true
     path: /v3/api-docs
 
   swagger-ui:
