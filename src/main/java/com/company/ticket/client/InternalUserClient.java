@@ -9,19 +9,20 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class InternalUserClient {
 
-    private final WebClient webClient;
+    private final WebClient userWebClient; // Injected from WebClientConfig
     private final InternalTokenProvider tokenProvider;
 
     public boolean userExists(Long userId) {
-
         String token = tokenProvider.generateToken();
 
         try {
-            webClient.get().uri("/internal/users/{id}", userId).header("Authorization", "Bearer " + token).retrieve()
-                    .toBodilessEntity().block();
-
+            userWebClient.get().uri("/internal/users/{id}", userId) // Appends to the base URL
+                    .header("Authorization", "Bearer " + token).retrieve().toBodilessEntity().block(); // Blocking call
+                                                                                                       // since this is
+                                                                                                       // likely a
+                                                                                                       // non-reactive
+                                                                                                       // service
             return true;
-
         } catch (Exception ex) {
             return false;
         }
