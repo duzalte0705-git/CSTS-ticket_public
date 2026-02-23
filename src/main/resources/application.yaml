@@ -36,9 +36,10 @@ jwt:
 # ================= SPRINGDOC CONFIG =================
 springdoc:
   # Gateway URL where docs are exposed externally
-  server-url: http://localhost:8080
+  server-url: /
 
   api-docs:
+    enabed: true
     path: /v3/api-docs
 
   swagger-ui:
