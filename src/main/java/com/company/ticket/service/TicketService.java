@@ -13,6 +13,7 @@ import com.company.contracts.ticket.model.TicketStatus;
 import com.company.ticket.client.InternalUserClient;
 import com.company.ticket.domain.event.TicketStatusChangedEvent;
 import com.company.ticket.domain.model.Ticket;
+import com.company.ticket.domain.model.TicketTransition;
 import com.company.ticket.domain.workflow.TicketStateMachine;
 import com.company.ticket.exception.TicketNotFoundException;
 import com.company.ticket.exception.InvalidTicketTransitionException;
@@ -85,7 +86,7 @@ public class TicketService {
     }
 
     @Transactional
-    public Ticket transitionStatus(String userId, Long ticketId, TicketStatus target, String reason,
+    public Ticket transitionStatus(Long userId, Long ticketId, TicketStatus target, String reason,
             String correlationId) {
 
         Ticket ticket = repository.findById(ticketId).orElseThrow(TicketNotFoundException::new);
@@ -93,12 +94,25 @@ public class TicketService {
         stateMachine.validate(ticket.getStatus(), target, reason);
 
         TicketStatus old = ticket.getStatus();
+
         ticket.setStatus(target);
         ticket.setUpdatedBy(userId);
         ticket.setUpdatedAt(Instant.now());
 
         repository.save(ticket);
 
+        // 🔥 Persist transition history
+        TicketTransition transition = new TicketTransition();
+        transition.setTicketId(ticketId);
+        transition.setFromStatus(old.name());
+        transition.setToStatus(target.name());
+        transition.setChangedBy(userId);
+        transition.setCorrelationId(correlationId);
+        transition.setOccurredAt(Instant.now());
+
+        transitionRepository.save(transition);
+
+        // 🔥 Persist outbox event
         outboxService.storeEvent(new TicketStatusChangedEvent(ticketId, old, target, userId, correlationId));
 
         return ticket;
