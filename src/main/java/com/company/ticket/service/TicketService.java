@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.time.Instant;
 
-import com.company.ticket.domain.Ticket;
 import com.company.ticket.repository.TicketRepository;
 
 import com.company.contracts.ticket.model.CreateTicketRequest;
@@ -12,6 +11,15 @@ import com.company.contracts.ticket.model.UpdateTicketRequest;
 import com.company.contracts.ticket.model.TicketPriority;
 import com.company.contracts.ticket.model.TicketStatus;
 import com.company.ticket.client.InternalUserClient;
+import com.company.ticket.domain.event.TicketStatusChangedEvent;
+import com.company.ticket.domain.model.Ticket;
+import com.company.ticket.domain.workflow.TicketStateMachine;
+import com.company.ticket.exception.TicketNotFoundException;
+import com.company.ticket.exception.InvalidTicketTransitionException;
+import com.company.ticket.exception.TicketAlreadyClosedException;
+import com.company.ticket.service.OutboxService;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -19,6 +27,9 @@ public class TicketService {
 
     private final TicketRepository repository;
     private final InternalUserClient internalUserClient;
+    private final TicketStateMachine stateMachine;
+    private final InternalUserClient userClient;
+    private final OutboxService outboxService;
 
     public Ticket createTicket(Long userId, CreateTicketRequest request) {
 
@@ -71,6 +82,26 @@ public class TicketService {
         ticket.setUpdatedAt(Instant.now());
 
         return repository.save(ticket);
+    }
+
+    @Transactional
+    public Ticket transitionStatus(String userId, Long ticketId, TicketStatus target, String reason,
+            String correlationId) {
+
+        Ticket ticket = repository.findById(ticketId).orElseThrow(TicketNotFoundException::new);
+
+        stateMachine.validate(ticket.getStatus(), target, reason);
+
+        TicketStatus old = ticket.getStatus();
+        ticket.setStatus(target);
+        ticket.setUpdatedBy(userId);
+        ticket.setUpdatedAt(Instant.now());
+
+        repository.save(ticket);
+
+        outboxService.storeEvent(new TicketStatusChangedEvent(ticketId, old, target, userId, correlationId));
+
+        return ticket;
     }
 
 }
