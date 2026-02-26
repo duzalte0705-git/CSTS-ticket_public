@@ -19,6 +19,8 @@ import java.time.Instant;
 import com.company.ticket.service.OutboxService;
 import com.company.ticket.exception.InvalidTicketTransitionException;
 import com.company.ticket.exception.TicketAlreadyClosedException;
+import com.company.ticket.exception.TicketNotFoundException;
+
 import java.util.Set;
 import java.util.Map;
 import java.util.Optional;
@@ -59,7 +61,7 @@ public class TicketApplicationService {
     @Transactional
     public void transitionStatus(TransitionTicketStatusCommand command) {
 
-        TicketAggregate ticket = repository.findById(command.ticketId()).orElseThrow();
+        TicketAggregate ticket = repository.findById(command.ticketId()).orElseThrow(TicketNotFoundException::new);
 
         stateMachine.assertTransition(ticket.getStatus(), command.targetStatus(), command.reasonCode());
 
