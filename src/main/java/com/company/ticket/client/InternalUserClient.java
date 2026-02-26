@@ -2,8 +2,11 @@ package com.company.ticket.client;
 
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import org.springframework.web.reactive.function.client.WebClientResponseException;
+
 import com.company.ticket.security.internal.InternalTokenProvider;
 import lombok.RequiredArgsConstructor;
+import com.company.ticket.exception.InternalServiceUnavailableException;
 
 @Component
 @RequiredArgsConstructor
@@ -23,8 +26,10 @@ public class InternalUserClient {
                                                                                                        // non-reactive
                                                                                                        // service
             return true;
-        } catch (Exception ex) {
+        } catch (WebClientResponseException.NotFound e) {
             return false;
+        } catch (Exception e) {
+            throw new InternalServiceUnavailableException();
         }
     }
 }
