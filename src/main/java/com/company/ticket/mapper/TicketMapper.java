@@ -2,9 +2,9 @@ package com.company.ticket.mapper;
 
 import com.company.contracts.ticket.model.TicketPriority;
 import com.company.contracts.ticket.model.TicketStatus;
-import com.company.ticket.domain.Ticket;
 import com.company.contracts.ticket.model.CreateTicketRequest;
 import com.company.contracts.ticket.model.UpdateTicketRequest;
+import com.company.ticket.domain.model.Ticket;
 import com.company.contracts.ticket.model.TicketResponse;
 
 import java.time.Instant;
