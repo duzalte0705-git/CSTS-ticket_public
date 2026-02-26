@@ -2,6 +2,7 @@ package com.company.ticket.repository.entity;
 
 import com.company.contracts.ticket.model.TicketPriority;
 import com.company.ticket.domain.model.TicketStatus;
+import com.company.contracts.ticket.model.TicketStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
